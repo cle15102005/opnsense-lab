@@ -24,7 +24,7 @@
 
     - name: Trigger XMLRPC HA sync to Backup
       ansible.builtin.uri:
-        url: "https://{{ opnsense_host }}:{{ opnsense_port }}/api/core/backup/sync"
+        url: "https://{{ opnsense_host }}:{{ opnsense_port }}/api/core/hasync_status/restart_all"
         method: POST
         url_username: "{{ opnsense_api_key }}"
         url_password: "{{ opnsense_api_secret }}"
