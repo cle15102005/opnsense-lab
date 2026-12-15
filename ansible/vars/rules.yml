@@ -1,0 +1,177 @@
+# Firewall policy follows Default-Deny per interface.
+# Interface identifiers (wan, opt1, opt2, opt3, opt4) must match OPNsense interface assignments:
+#   wan  = WAN (em0)
+#   opt1 = VLAN 10 DMZ (em1_vlan10)
+#   opt2 = VLAN 20 LAN (em1_vlan20)
+#   opt3 = VLAN 30 WiFi (em1_vlan30)
+#   opt4 = SYNC (em2)
+
+opnsense_rules:
+  # --- SYNC interface (HA state & XMLRPC config synchronization) ---
+  - sequence: 10
+    interface: opt4
+    action: pass
+    protocol: pfsync
+    source_net: any
+    destination_net: any
+    log: false
+    description: Allow pfsync state replication on SYNC
+
+  - sequence: 20
+    interface: opt4
+    action: pass
+    protocol: TCP
+    source_net: any
+    destination_net: any
+    destination_port: 8443
+    log: true
+    description: Allow XMLRPC config sync on TCP 8443
+
+  # --- CARP multicast across WAN and VLANs (IP protocol 112 -> 224.0.0.18) ---
+  - sequence: 30
+    interface:
+      - wan
+      - opt1
+      - opt2
+      - opt3
+    action: pass
+    protocol: CARP
+    source_net: any
+    destination_net: 224.0.0.18/32
+    log: false
+    description: Allow CARP advertisements for HA failover
+
+  # --- VLAN 20 LAN (Management & Monitoring) ---
+  - sequence: 100
+    interface: opt2
+    action: pass
+    protocol: TCP
+    source_net: ALIAS_ADMIN_PC
+    destination_net: (self)
+    destination_port: ALIAS_MGMT_PORTS
+    log: true
+    description: Anti-lockout management access for Admin-PC
+
+  - sequence: 110
+    interface: opt2
+    action: pass
+    protocol: TCP
+    source_net: ALIAS_MON_STACK
+    destination_net: (self)
+    destination_port: 9100
+    log: false
+    description: Allow Prometheus node_exporter scrape from Mon-Stack
+
+  - sequence: 120
+    interface: opt2
+    action: pass
+    protocol: TCP/UDP
+    source_net: opt2
+    destination_net: (self)
+    destination_port: ALIAS_INFRA_PORTS
+    log: false
+    description: Allow DNS and NTP from LAN to firewall
+
+  - sequence: 130
+    interface: opt2
+    action: pass
+    protocol: any
+    source_net: ALIAS_ADMIN_PC
+    destination_net: any
+    log: true
+    description: Allow Admin-PC full administrative reachability
+
+  - sequence: 140
+    interface: opt2
+    action: pass
+    protocol: any
+    source_net: ALIAS_MON_STACK
+    destination_net: any
+    log: false
+    description: Allow Mon-Stack outbound updates and API checks
+
+  # --- WAN (Published DMZ web services only) ---
+  - sequence: 200
+    interface: wan
+    action: pass
+    protocol: TCP
+    source_net: any
+    destination_net: ALIAS_DMZ_WEB
+    destination_port: "80,443"
+    log: true
+    description: Allow WAN HTTP/HTTPS to DMZ web server
+
+  # --- VLAN 10 DMZ (Isolated from internal networks) ---
+  - sequence: 300
+    interface: opt1
+    action: pass
+    protocol: UDP
+    source_net: ALIAS_DMZ_WEB
+    destination_net: (self)
+    destination_port: "53,123"
+    log: false
+    description: Allow DNS and NTP from DMZ to firewall
+
+  - sequence: 310
+    interface: opt1
+    action: block
+    protocol: any
+    source_net: opt1
+    destination_net: ALIAS_RFC1918
+    log: true
+    description: Block DMZ access to internal RFC1918 subnets
+
+  - sequence: 320
+    interface: opt1
+    action: pass
+    protocol: any
+    source_net: ALIAS_DMZ_WEB
+    destination_net: any
+    log: true
+    description: Allow DMZ outbound WAN traffic
+
+  # --- VLAN 30 WiFi/Guest (WAN-only isolation) ---
+  - sequence: 400
+    interface: opt3
+    action: pass
+    protocol: UDP
+    source_net: opt3
+    destination_net: (self)
+    destination_port: ALIAS_INFRA_PORTS
+    log: false
+    description: Allow DHCP, DNS, and NTP on WiFi VLAN
+
+  - sequence: 410
+    interface: opt3
+    action: block
+    protocol: any
+    source_net: opt3
+    destination_net: (self)
+    log: true
+    description: Block WiFi access to firewall interfaces and WebGUI
+
+  - sequence: 420
+    interface: opt3
+    action: block
+    protocol: any
+    source_net: opt3
+    destination_net: ALIAS_RFC1918
+    log: true
+    description: Block WiFi access to LAN and DMZ subnets
+
+  - sequence: 430
+    interface: opt3
+    action: pass
+    protocol: any
+    source_net: opt3
+    destination_net: any
+    log: true
+    description: Allow WiFi outbound WAN traffic
+
+opnsense_syslog_targets:
+  - enabled: true
+    transport: tcp4
+    hostname: 10.10.20.20
+    port: 1514
+    rfc5424: true
+    description: Grafana Alloy syslog collector on Mon-Stack

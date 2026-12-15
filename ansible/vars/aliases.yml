@@ -1,0 +1,42 @@
+opnsense_aliases:
+  - name: ALIAS_ADMIN_PC
+    type: host
+    content:
+      - 10.10.20.10/32
+    description: Management workstation on VLAN 20
+
+  - name: ALIAS_MON_STACK
+    type: host
+    content:
+      - 10.10.20.20/32
+    description: Monitoring and SSO host on VLAN 20
+
+  - name: ALIAS_DMZ_WEB
+    type: host
+    content:
+      - 10.10.10.10/32
+    description: Public web server on VLAN 10
+
+  - name: ALIAS_RFC1918
+    type: network
+    content:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+    description: Private address space for inter-VLAN isolation
+
+  - name: ALIAS_MGMT_PORTS
+    type: port
+    content:
+      - "8443"
+      - "22"
+    description: OPNsense WebGUI, REST API, and SSH ports
+
+  - name: ALIAS_INFRA_PORTS
+    type: port
+    content:
+      - "53"
+      - "123"
+      - "67"
+      - "68"
+    description: DNS, NTP, and DHCP infrastructure ports

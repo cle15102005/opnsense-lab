@@ -1,0 +1,56 @@
+{
+  "realm": "opnsense-lab",
+  "enabled": true,
+  "sslRequired": "none",
+  "passwordPolicy": "length(10) and digits(1) and upperCase(1) and lowerCase(1) and specialChars(1)",
+  "roles": {
+    "realm": [
+      { "name": "grafana-admin", "description": "Grafana administrator role" },
+      { "name": "demo-viewer", "description": "Read-only Grafana viewer role" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "grafana",
+      "name": "Grafana",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "replace_with_keycloak_client_secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://grafana.lab.local:3000/login/generic_oauth",
+        "http://localhost:3000/login/generic_oauth"
+      ],
+      "webOrigins": [
+        "http://grafana.lab.local:3000",
+        "http://localhost:3000"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "grafana-admin",
+      "enabled": true,
+      "email": "admin@lab.local",
+      "firstName": "Lab",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "LabAdmin@2026!", "temporary": false }
+      ],
+      "realmRoles": ["grafana-admin"]
+    },
+    {
+      "username": "demo-viewer",
+      "enabled": true,
+      "email": "viewer@lab.local",
+      "firstName": "Demo",
+      "lastName": "Viewer",
+      "credentials": [
+        { "type": "password", "value": "LabViewer@2026!", "temporary": false }
+      ],
+      "realmRoles": ["demo-viewer"]
+    }
+  ]
+}

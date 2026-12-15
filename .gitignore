@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+*.vault
+ansible/vault_pass.txt
+
+# VirtualBox artifacts
+*.ova
+*.vdi
+*.vmdk
+*.vbox-prev
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local data volumes
+docker/**/data/
+*.log

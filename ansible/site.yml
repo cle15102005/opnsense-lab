@@ -1,0 +1,70 @@
+---
+- name: Configure OPNsense firewall policy and sync HA cluster
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - vars/aliases.yml
+    - vars/rules.yml
+
+  module_defaults:
+    group/oxlorg.opnsense.all:
+      firewall: "{{ opnsense_host }}"
+      port: "{{ opnsense_port }}"
+      api_key: "{{ opnsense_api_key }}"
+      api_secret: "{{ opnsense_api_secret }}"
+      ssl_verify: "{{ opnsense_ssl_verify }}"
+
+  tasks:
+    - name: Manage firewall aliases
+      oxlorg.opnsense.alias:
+        name: "{{ item.name }}"
+        type: "{{ item.type }}"
+        content: "{{ item.content }}"
+        description: "{{ item.description }}"
+        state: present
+      loop: "{{ opnsense_aliases }}"
+
+    - name: Manage firewall rules
+      oxlorg.opnsense.rule:
+        sequence: "{{ item.sequence }}"
+        interface: "{{ item.interface }}"
+        action: "{{ item.action }}"
+        protocol: "{{ item.protocol }}"
+        source_net: "{{ item.source_net }}"
+        destination_net: "{{ item.destination_net }}"
+        destination_port: "{{ item.destination_port | default(omit) }}"
+        log: "{{ item.log | default(true) }}"
+        description: "{{ item.description }}"
+        state: present
+      loop: "{{ opnsense_rules }}"
+
+    - name: Configure RFC 5424 syslog target
+      oxlorg.opnsense.syslog:
+        target: "{{ item.hostname }}"
+        port: "{{ item.port }}"
+        transport: "{{ item.transport }}"
+        rfc5424: "{{ item.rfc5424 }}"
+        description: "{{ item.description }}"
+        enabled: "{{ item.enabled }}"
+        state: present
+      loop: "{{ opnsense_syslog_targets }}"
+
+    - name: Apply firewall configuration changes
+      oxlorg.opnsense.reload:
+        target: rule
+
+    # OPNsense REST API edits do not automatically invoke XMLRPC sync to Backup.
+    - name: Trigger XMLRPC HA sync to Backup node
+      ansible.builtin.uri:
+        url: "https://{{ opnsense_host }}:{{ opnsense_port }}/api/core/backup/sync"
+        method: POST
+        url_username: "{{ opnsense_api_key }}"
+        url_password: "{{ opnsense_api_secret }}"
+        force_basic_auth: true
+        validate_certs: "{{ opnsense_ssl_verify }}"
+        status_code: 200
+      register: ha_sync_result
+
+    - name: Display XMLRPC sync response
+      ansible.builtin.debug:
+        var: ha_sync_result.json

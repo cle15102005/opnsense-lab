@@ -1,0 +1,30 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../../.env
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-changeme}
+      KC_HOSTNAME: http://sso.lab.local:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      # Constrain JVM heap for 8 GB host compatibility during module testing.
+      JAVA_OPTS_APPEND: "-Xms256m -Xmx768m"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./realm.json:/opt/keycloak/data/import/realm.json:ro
+    networks:
+      - mon-net
+
+volumes:
+  keycloak-data:
+
+networks:
+  mon-net:
+    name: mon-net

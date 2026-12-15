@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Requires os-node_exporter enabled on OPNsense Master and Backup (TCP 9100).
+  - job_name: opnsense-nodes
+    static_configs:
+      - targets:
+          - "10.10.20.2:9100"
+        labels:
+          node: opnsense-master
+      - targets:
+          - "10.10.20.3:9100"
+        labels:
+          node: opnsense-backup

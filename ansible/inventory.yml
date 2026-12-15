@@ -1,0 +1,9 @@
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      opnsense_host: "{{ lookup('env', 'OPNSENSE_HOST') | default('10.10.20.2', true) }}"
+      opnsense_port: "{{ lookup('env', 'OPNSENSE_PORT') | default('8443', true) }}"
+      opnsense_api_key: "{{ lookup('env', 'OPNSENSE_API_KEY') }}"
+      opnsense_api_secret: "{{ lookup('env', 'OPNSENSE_API_SECRET') }}"
+      opnsense_ssl_verify: false
