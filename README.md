@@ -24,22 +24,33 @@ High-availability OPNsense firewall lab with 802.1Q VLAN segmentation, CARP/pfsy
 
 ## Quick Start
 
-1. Copy `.env.example` to `.env` and populate credentials.
-2. Install pinned Ansible collection:
+1. Provision the 7 VirtualBox VMs on the host machine:
+   ```powershell
+   .\scripts\create_vms.ps1 -VmRoot "D:\VMs\opnsense-lab" -OpnsenseIso "<path-to-opnsense.iso>" -AlpineIso "<path-to-alpine.iso>"
+   ```
+2. Complete the base OPNsense HA bootstrap in [docs/ha.md](docs/ha.md) and configure 802.1Q VLANs on Alpine clients via `scripts/vlan.sh`.
+3. Copy `.env.example` to `.env`, populate credentials, and install the pinned Ansible collection:
    ```bash
    ansible-galaxy collection install -r ansible/requirements.yml
    ```
-3. Apply OPNsense configuration and sync to Backup:
+4. Verify API-to-XMLRPC sync, then apply full firewall, NAT, and syslog policy:
    ```bash
+   ansible-playbook -i ansible/inventory.yml ansible/test_sync.yml
    ansible-playbook -i ansible/inventory.yml ansible/site.yml
    ```
-4. Start monitoring and identity stacks on `Mon-Stack`:
+5. Configure VLAN 20 and launch all monitoring and SSO stacks on `Mon-Stack`:
    ```bash
-   docker compose -f docker/logging/compose.yml up -d
-   docker compose -f docker/metrics/compose.yml up -d
-   docker compose -f docker/sso/compose.yml up -d
+   sudo bash scripts/monstack.sh
    ```
-5. Run connectivity verification:
+6. Run zone verification and CARP failover tests:
    ```bash
-   bash scripts/verify.sh
+   bash scripts/verify.sh lan
+   bash scripts/failover.sh 192.168.100.1 30
    ```
+
+## Diagrams & Documentation
+
+- [diagrams/topology.drawio](diagrams/topology.drawio) — Full HA and 802.1Q VLAN network topology.
+- [docs/ha.md](docs/ha.md) — Manual OPNsense HA, Suricata IDS, and TOTP 2FA bootstrap checklist.
+- [docs/tcvn.md](docs/tcvn.md) — TCVN 11930:2017 Level 2–3 compliance matrix.
+- [docs/results.md](docs/results.md) — Quantitative test results template.

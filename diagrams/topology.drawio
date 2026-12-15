@@ -1,0 +1,89 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T15:38:00.000Z" agent="Antigravity" version="24.7.0">
+  <diagram id="opnsense-ha-topology" name="OPNsense HA Topology">
+    <mxGraphModel dx="1280" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- WAN Zone -->
+        <mxCell id="wan_zone" value="WAN — net-wan (192.168.100.0/24)&#xa;CARP VIP: 192.168.100.1 (VHID 1)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="30" width="400" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="wan_attacker" value="WAN-Attacker (Alpine 3.25)&#xa;192.168.100.10/24&#xa;nmap / curl / iperf3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="70" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- HA Firewall Cluster -->
+        <mxCell id="ha_cluster" value="OPNsense 26.1.11 HA Cluster (NIC: 82545EM, Promiscuous: Allow All)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="220" y="185" width="720" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="opn_master" value="OPNsense-Master (2 GB RAM)&#xa;em0 WAN: 192.168.100.2&#xa;em1 Trunk: .10.2 / .20.2 / .30.2&#xa;em2 SYNC: 172.16.0.1/30&#xa;CARP advskew=0 | Suricata IDS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="220" width="230" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="opn_backup" value="OPNsense-Backup (1.5 GB RAM)&#xa;em0 WAN: 192.168.100.3&#xa;em1 Trunk: .10.3 / .20.3 / .30.3&#xa;em2 SYNC: 172.16.0.2/30&#xa;CARP advskew=100 | Standby" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="220" width="230" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- SYNC Link -->
+        <mxCell id="sync_edge" value="net-sync (172.16.0.0/30)&#xa;pfsync + XMLRPC (TCP 8443)" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#d6b656;strokeWidth=2;fontSize=11;fontStyle=1;" edge="1" parent="1" source="opn_master" target="opn_backup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Trunk Bar -->
+        <mxCell id="lan_trunk" value="net-lan-trunk — 802.1Q VLAN Trunk (em1: VLAN 10 / 20 / 30)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="120" y="380" width="920" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- VLAN 10 DMZ -->
+        <mxCell id="vlan10" value="VLAN 10 — DMZ (10.10.10.0/24)&#xa;CARP VIP: 10.10.10.1 (VHID 10)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="460" width="260" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="dmz_web" value="DMZ-Web (Alpine 3.25)&#xa;10.10.10.10/24 (eth0.10)&#xa;Nginx TCP 80/443&#xa;DNAT from VIP 192.168.100.1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="105" y="510" width="210" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- VLAN 20 LAN -->
+        <mxCell id="vlan20" value="VLAN 20 — Internal LAN (10.10.20.0/24)&#xa;CARP VIP: 10.10.20.1 (VHID 20)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="460" width="410" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="admin_pc" value="Admin-PC (Alpine 3.25)&#xa;10.10.20.10/24 (eth0.20)&#xa;Ansible (oxlorg.opnsense)&#xa;WebGUI 8443 / SSH 22" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="510" width="175" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="mon_stack" value="Mon-Stack (Ubuntu/Docker)&#xa;10.10.20.20/24 (vlan20)&#xa;Loki 3.7.1 + Alloy v1.22 (1514)&#xa;Prom 3.16 + Grafana 13.3 + KC 26.8" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="590" y="510" width="185" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- VLAN 30 WiFi -->
+        <mxCell id="vlan30" value="VLAN 30 — WiFi/Guest (10.10.30.0/24)&#xa;CARP VIP: 10.10.30.1 (VHID 30)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="830" y="460" width="260" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="wifi_guest" value="WiFi-Guest (Alpine 3.25)&#xa;DHCP .50–.100 (eth0.30)&#xa;WAN-only access&#xa;RFC1918 &amp; WebGUI blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="855" y="510" width="210" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Vertical Connections -->
+        <mxCell id="e_wan_m" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#b85450;strokeWidth=1.5;" edge="1" parent="1" source="wan_zone" target="opn_master">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wan_b" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#b85450;strokeWidth=1.5;" edge="1" parent="1" source="wan_zone" target="opn_backup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m_trunk" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" edge="1" parent="1" source="opn_master" target="lan_trunk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_b_trunk" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" edge="1" parent="1" source="opn_backup" target="lan_trunk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t_v10" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#d79b00;strokeWidth=1.5;" edge="1" parent="1" source="lan_trunk" target="vlan10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t_v20" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#82b366;strokeWidth=1.5;" edge="1" parent="1" source="lan_trunk" target="vlan20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t_v30" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#9673a6;strokeWidth=1.5;" edge="1" parent="1" source="lan_trunk" target="vlan30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
