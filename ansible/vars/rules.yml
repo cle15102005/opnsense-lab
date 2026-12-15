@@ -97,7 +97,7 @@ opnsense_rules:
     protocol: TCP
     source_net: any
     destination_net: ALIAS_DMZ_WEB
-    destination_port: "80,443"
+    destination_port: ALIAS_WEB_PORTS
     log: true
     description: Allow WAN HTTP/HTTPS to DMZ web server
 
@@ -108,7 +108,7 @@ opnsense_rules:
     protocol: UDP
     source_net: ALIAS_DMZ_WEB
     destination_net: (self)
-    destination_port: "53,123"
+    destination_port: ALIAS_DMZ_INFRA_PORTS
     log: false
     description: Allow DNS and NTP from DMZ to firewall
 

@@ -40,3 +40,17 @@ opnsense_aliases:
       - "67"
       - "68"
     description: DNS, NTP, and DHCP infrastructure ports
+
+  - name: ALIAS_WEB_PORTS
+    type: port
+    content:
+      - "80"
+      - "443"
+    description: Published HTTP and HTTPS web ports
+
+  - name: ALIAS_DMZ_INFRA_PORTS
+    type: port
+    content:
+      - "53"
+      - "123"
+    description: DNS and NTP ports for DMZ servers
