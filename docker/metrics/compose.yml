@@ -44,6 +44,8 @@ services:
       - grafana-data:/var/lib/grafana
       - ./datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
       - ./alerts.yml:/etc/grafana/provisioning/alerting/alerts.yml:ro
+      - ./dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./dashboard.json:/var/lib/grafana/dashboards/dashboard.json:ro
     networks:
       - mon-net
 

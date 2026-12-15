@@ -5,6 +5,7 @@
   vars_files:
     - vars/aliases.yml
     - vars/rules.yml
+    - vars/nat.yml
 
   module_defaults:
     group/oxlorg.opnsense.all:
@@ -37,6 +38,15 @@
         description: "{{ item.description }}"
         state: present
       loop: "{{ opnsense_rules }}"
+
+    - name: Manage outbound source NAT via WAN CARP VIP
+      oxlorg.opnsense.source_nat:
+        interface: "{{ item.interface }}"
+        source_net: "{{ item.source_net }}"
+        target: "{{ item.target }}"
+        description: "{{ item.description }}"
+        state: present
+      loop: "{{ opnsense_snat_rules }}"
 
     - name: Configure RFC 5424 syslog target
       oxlorg.opnsense.syslog:

@@ -1,0 +1,38 @@
+---
+# Smoke test playbook: push a single marker alias via REST API and verify XMLRPC HA sync.
+- name: Verify OPNsense API and XMLRPC HA synchronization
+  hosts: localhost
+  gather_facts: false
+
+  module_defaults:
+    group/oxlorg.opnsense.all:
+      firewall: "{{ opnsense_host }}"
+      port: "{{ opnsense_port }}"
+      api_key: "{{ opnsense_api_key }}"
+      api_secret: "{{ opnsense_api_secret }}"
+      ssl_verify: "{{ opnsense_ssl_verify }}"
+
+  tasks:
+    - name: Create smoke-test alias on Master
+      oxlorg.opnsense.alias:
+        name: ALIAS_SYNC_CHECK
+        type: host
+        content:
+          - 10.10.20.10/32
+        description: API to XMLRPC sync verification marker
+        state: present
+
+    - name: Trigger XMLRPC HA sync to Backup
+      ansible.builtin.uri:
+        url: "https://{{ opnsense_host }}:{{ opnsense_port }}/api/core/backup/sync"
+        method: POST
+        url_username: "{{ opnsense_api_key }}"
+        url_password: "{{ opnsense_api_secret }}"
+        force_basic_auth: true
+        validate_certs: "{{ opnsense_ssl_verify }}"
+        status_code: 200
+      register: sync_res
+
+    - name: Print XMLRPC sync result
+      ansible.builtin.debug:
+        var: sync_res.json

@@ -1,0 +1,27 @@
+# Outbound NAT maps internal VLAN traffic to the WAN CARP VIP (192.168.100.1)
+# to preserve source IP consistency during HA failover.
+
+opnsense_snat_rules:
+  - interface: wan
+    source_net: 10.10.10.0/24
+    target: 192.168.100.1
+    description: Outbound NAT DMZ via WAN CARP VIP
+
+  - interface: wan
+    source_net: 10.10.20.0/24
+    target: 192.168.100.1
+    description: Outbound NAT LAN via WAN CARP VIP
+
+  - interface: wan
+    source_net: 10.10.30.0/24
+    target: 192.168.100.1
+    description: Outbound NAT WiFi via WAN CARP VIP
+
+# Port Forward (DNAT) rules for published DMZ web services are configured on
+# WAN CARP VIP (192.168.100.1:80,443 -> 10.10.10.10:80,443) and synced via XMLRPC.
+opnsense_dnat_reference:
+  wan_vip: 192.168.100.1
+  target_ip: 10.10.10.10
+  ports:
+    - 80
+    - 443
