@@ -1,11 +1,18 @@
-# Provision all 7 VirtualBox VMs for the OPNsense HA lab on the host machine.
-# Usage: .\create_vms.ps1 -VmRoot "D:\VMs\opnsense-lab" -OpnsenseIso "D:\ISOs\OPNsense-26.1.iso" -AlpineIso "D:\ISOs\alpine-virt-3.25.0-x86_64.iso"
+# Provision VirtualBox VMs for the OPNsense HA lab.
+# Full mode (default, >=16 GB host): 2 OPNsense + 4 Alpine + 1 Ubuntu Mon-Stack.
+# Lite mode (-Lite, 8 GB host): reduced RAM (1024 MB / 128 MB), skips Mon-Stack VM,
+# and attaches NIC4 to VirtualBox Host-Only Adapter for direct host Docker/WebGUI access.
+# Usage:
+#   .\create_vms.ps1 -VmRoot "D:\VMs\opnsense-lab" -OpnsenseIso "D:\ISOs\OPNsense-26.1.iso" -AlpineIso "D:\ISOs\alpine-virt.iso"
+#   .\create_vms.ps1 -Lite -VmRoot "D:\VMs\opnsense-lab" -OpnsenseIso "D:\ISOs\OPNsense-26.1.iso" -AlpineIso "D:\ISOs\alpine-virt.iso"
 
 param(
     [Parameter(Mandatory = $true)] [string]$VmRoot,
     [string]$OpnsenseIso = "",
     [string]$AlpineIso = "",
     [string]$MonStackIso = "",
+    [switch]$Lite,
+    [string]$HostOnlyAdapter = "VirtualBox Host-Only Ethernet Adapter",
     [string]$VBoxManage = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 )
 
@@ -25,7 +32,8 @@ function New-LabVm {
         [int]$Cpus,
         [int]$DiskMb,
         [string[]]$IntNets,
-        [string]$IsoPath
+        [string]$IsoPath,
+        [string]$HostOnly = ""
     )
 
     & $VBoxManage createvm --name $Name --ostype $OsType --basefolder $VmRoot --register
@@ -35,6 +43,11 @@ function New-LabVm {
         $nic = $i + 1
         # Intel PRO/1000 MT Server (82545EM) provides stable FreeBSD em(4) driver and 802.1Q VLAN support.
         & $VBoxManage modifyvm $Name "--nic$nic" intnet "--intnet$nic" $IntNets[$i] "--nictype$nic" 82545EM "--nicpromisc$nic" allow-all
+    }
+
+    if ($HostOnly) {
+        $nic = $IntNets.Count + 1
+        & $VBoxManage modifyvm $Name "--nic$nic" hostonly "--hostonlyadapter$nic" $HostOnly "--nictype$nic" 82545EM
     }
 
     $diskPath = Join-Path (Join-Path $VmRoot $Name) "$Name.vdi"
@@ -47,17 +60,25 @@ function New-LabVm {
     }
 }
 
-# OPNsense HA pair: em0=net-wan, em1=net-lan-trunk (802.1Q), em2=net-sync
-New-LabVm -Name "OPNsense-Master" -OsType "FreeBSD_64" -RamMb 2048 -Cpus 2 -DiskMb 16384 -IntNets @("net-wan", "net-lan-trunk", "net-sync") -IsoPath $OpnsenseIso
-New-LabVm -Name "OPNsense-Backup" -OsType "FreeBSD_64" -RamMb 1536 -Cpus 2 -DiskMb 16384 -IntNets @("net-wan", "net-lan-trunk", "net-sync") -IsoPath $OpnsenseIso
+$masterRam = if ($Lite) { 1024 } else { 2048 }
+$backupRam = if ($Lite) { 1024 } else { 1536 }
+$clientRam = if ($Lite) { 128 }  else { 256 }
+$hostNic   = if ($Lite) { $HostOnlyAdapter } else { "" }
 
-# Lightweight Alpine Linux clients (256 MB RAM each)
-New-LabVm -Name "DMZ-Web"      -OsType "Linux_64" -RamMb 256 -Cpus 1 -DiskMb 2048 -IntNets @("net-lan-trunk") -IsoPath $AlpineIso
-New-LabVm -Name "Admin-PC"     -OsType "Linux_64" -RamMb 256 -Cpus 1 -DiskMb 2048 -IntNets @("net-lan-trunk") -IsoPath $AlpineIso
-New-LabVm -Name "WiFi-Guest"   -OsType "Linux_64" -RamMb 256 -Cpus 1 -DiskMb 2048 -IntNets @("net-lan-trunk") -IsoPath $AlpineIso
-New-LabVm -Name "WAN-Attacker" -OsType "Linux_64" -RamMb 256 -Cpus 1 -DiskMb 2048 -IntNets @("net-wan")       -IsoPath $AlpineIso
+# OPNsense HA pair: em0=net-wan, em1=net-lan-trunk (802.1Q), em2=net-sync (, em3=hostonly in Lite mode)
+New-LabVm -Name "OPNsense-Master" -OsType "FreeBSD_64" -RamMb $masterRam -Cpus 2 -DiskMb 16384 -IntNets @("net-wan", "net-lan-trunk", "net-sync") -IsoPath $OpnsenseIso -HostOnly $hostNic
+New-LabVm -Name "OPNsense-Backup" -OsType "FreeBSD_64" -RamMb $backupRam -Cpus 2 -DiskMb 16384 -IntNets @("net-wan", "net-lan-trunk", "net-sync") -IsoPath $OpnsenseIso -HostOnly $hostNic
 
-# Monitoring & SSO host on VLAN 20 (Ubuntu/Debian)
-New-LabVm -Name "Mon-Stack"    -OsType "Ubuntu_64" -RamMb 2560 -Cpus 2 -DiskMb 20480 -IntNets @("net-lan-trunk") -IsoPath $MonStackIso
+# Lightweight Alpine Linux clients
+New-LabVm -Name "DMZ-Web"      -OsType "Linux_64" -RamMb $clientRam -Cpus 1 -DiskMb 2048 -IntNets @("net-lan-trunk") -IsoPath $AlpineIso
+New-LabVm -Name "Admin-PC"     -OsType "Linux_64" -RamMb $clientRam -Cpus 1 -DiskMb 2048 -IntNets @("net-lan-trunk") -IsoPath $AlpineIso
+New-LabVm -Name "WiFi-Guest"   -OsType "Linux_64" -RamMb $clientRam -Cpus 1 -DiskMb 2048 -IntNets @("net-lan-trunk") -IsoPath $AlpineIso
+New-LabVm -Name "WAN-Attacker" -OsType "Linux_64" -RamMb $clientRam -Cpus 1 -DiskMb 2048 -IntNets @("net-wan")       -IsoPath $AlpineIso
 
-Write-Output "Provisioned 7 lab VMs under $VmRoot"
+if (-not $Lite) {
+    # Monitoring & SSO host on VLAN 20 (Ubuntu/Debian)
+    New-LabVm -Name "Mon-Stack" -OsType "Ubuntu_64" -RamMb 2560 -Cpus 2 -DiskMb 20480 -IntNets @("net-lan-trunk") -IsoPath $MonStackIso
+    Write-Output "Provisioned 7 lab VMs (Full mode) under $VmRoot"
+} else {
+    Write-Output "Provisioned 6 lab VMs (Lite mode for 8 GB host) under $VmRoot"
+}
