@@ -18,7 +18,7 @@ loki.relabel "syslog" {
 }
 
 loki.source.syslog "opnsense" {
-  # RFC 5424 listeners for OPNsense filterlog, Suricata Eve syslog, and kernel CARP events.
+  // RFC 5424 listeners for OPNsense filterlog, Suricata Eve syslog, and kernel CARP events.
   listener {
     address       = "0.0.0.0:1514"
     protocol      = "tcp"
