@@ -1,15 +1,15 @@
 # Firewall policy follows Default-Deny per interface.
-# Interface identifiers (wan, opt1, opt2, opt3, opt4) must match OPNsense interface assignments:
-#   wan  = WAN (em0)
-#   opt1 = VLAN 10 DMZ (em1_vlan10)
-#   opt2 = VLAN 20 LAN (em1_vlan20)
-#   opt3 = VLAN 30 WiFi (em1_vlan30)
-#   opt4 = SYNC (em2)
+# Adjust interface identifiers below to match OPNsense -> Interfaces -> Assignments.
+if_wan: wan
+if_dmz: opt1
+if_sync: opt2
+if_lan: opt3
+if_wifi: opt4
 
 opnsense_rules:
   # --- SYNC interface (HA state & XMLRPC config synchronization) ---
   - sequence: 10
-    interface: opt4
+    interface: "{{ if_sync }}"
     action: pass
     protocol: pfsync
     source_net: any
@@ -18,7 +18,7 @@ opnsense_rules:
     description: Allow pfsync state replication on SYNC
 
   - sequence: 20
-    interface: opt4
+    interface: "{{ if_sync }}"
     action: pass
     protocol: TCP
     source_net: any
@@ -30,10 +30,10 @@ opnsense_rules:
   # --- CARP multicast across WAN and VLANs (IP protocol 112 -> 224.0.0.18) ---
   - sequence: 30
     interface:
-      - wan
-      - opt1
-      - opt2
-      - opt3
+      - "{{ if_wan }}"
+      - "{{ if_dmz }}"
+      - "{{ if_lan }}"
+      - "{{ if_wifi }}"
     action: pass
     protocol: CARP
     source_net: any
@@ -43,7 +43,7 @@ opnsense_rules:
 
   # --- VLAN 20 LAN (Management & Monitoring) ---
   - sequence: 100
-    interface: opt2
+    interface: "{{ if_lan }}"
     action: pass
     protocol: TCP
     source_net: ALIAS_ADMIN_PC
@@ -53,7 +53,7 @@ opnsense_rules:
     description: Anti-lockout management access for Admin-PC
 
   - sequence: 110
-    interface: opt2
+    interface: "{{ if_lan }}"
     action: pass
     protocol: TCP
     source_net: ALIAS_MON_STACK
@@ -63,17 +63,17 @@ opnsense_rules:
     description: Allow Prometheus node_exporter scrape from Mon-Stack
 
   - sequence: 120
-    interface: opt2
+    interface: "{{ if_lan }}"
     action: pass
     protocol: TCP/UDP
-    source_net: opt2
+    source_net: "{{ if_lan }}"
     destination_net: (self)
     destination_port: ALIAS_INFRA_PORTS
     log: false
     description: Allow DNS and NTP from LAN to firewall
 
   - sequence: 130
-    interface: opt2
+    interface: "{{ if_lan }}"
     action: pass
     protocol: any
     source_net: ALIAS_ADMIN_PC
@@ -82,7 +82,7 @@ opnsense_rules:
     description: Allow Admin-PC full administrative reachability
 
   - sequence: 140
-    interface: opt2
+    interface: "{{ if_lan }}"
     action: pass
     protocol: any
     source_net: ALIAS_MON_STACK
@@ -92,7 +92,7 @@ opnsense_rules:
 
   # --- WAN (Published DMZ web services only) ---
   - sequence: 200
-    interface: wan
+    interface: "{{ if_wan }}"
     action: pass
     protocol: TCP
     source_net: any
@@ -103,7 +103,7 @@ opnsense_rules:
 
   # --- VLAN 10 DMZ (Isolated from internal networks) ---
   - sequence: 300
-    interface: opt1
+    interface: "{{ if_dmz }}"
     action: pass
     protocol: UDP
     source_net: ALIAS_DMZ_WEB
@@ -113,16 +113,16 @@ opnsense_rules:
     description: Allow DNS and NTP from DMZ to firewall
 
   - sequence: 310
-    interface: opt1
+    interface: "{{ if_dmz }}"
     action: block
     protocol: any
-    source_net: opt1
+    source_net: "{{ if_dmz }}"
     destination_net: ALIAS_RFC1918
     log: true
     description: Block DMZ access to internal RFC1918 subnets
 
   - sequence: 320
-    interface: opt1
+    interface: "{{ if_dmz }}"
     action: pass
     protocol: any
     source_net: ALIAS_DMZ_WEB
@@ -132,38 +132,38 @@ opnsense_rules:
 
   # --- VLAN 30 WiFi/Guest (WAN-only isolation) ---
   - sequence: 400
-    interface: opt3
+    interface: "{{ if_wifi }}"
     action: pass
     protocol: UDP
-    source_net: opt3
+    source_net: "{{ if_wifi }}"
     destination_net: (self)
     destination_port: ALIAS_INFRA_PORTS
     log: false
     description: Allow DHCP, DNS, and NTP on WiFi VLAN
 
   - sequence: 410
-    interface: opt3
+    interface: "{{ if_wifi }}"
     action: block
     protocol: any
-    source_net: opt3
+    source_net: "{{ if_wifi }}"
     destination_net: (self)
     log: true
     description: Block WiFi access to firewall interfaces and WebGUI
 
   - sequence: 420
-    interface: opt3
+    interface: "{{ if_wifi }}"
     action: block
     protocol: any
-    source_net: opt3
+    source_net: "{{ if_wifi }}"
     destination_net: ALIAS_RFC1918
     log: true
     description: Block WiFi access to LAN and DMZ subnets
 
   - sequence: 430
-    interface: opt3
+    interface: "{{ if_wifi }}"
     action: pass
     protocol: any
-    source_net: opt3
+    source_net: "{{ if_wifi }}"
     destination_net: any
     log: true
     description: Allow WiFi outbound WAN traffic

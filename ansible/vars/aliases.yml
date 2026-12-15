@@ -2,19 +2,19 @@ opnsense_aliases:
   - name: ALIAS_ADMIN_PC
     type: host
     content:
-      - 10.10.20.10/32
+      - 10.10.20.10
     description: Management workstation on VLAN 20
 
   - name: ALIAS_MON_STACK
     type: host
     content:
-      - 10.10.20.20/32
+      - 10.10.20.20
     description: Monitoring and SSO host on VLAN 20
 
   - name: ALIAS_DMZ_WEB
     type: host
     content:
-      - 10.10.10.10/32
+      - 10.10.10.10
     description: Public web server on VLAN 10
 
   - name: ALIAS_RFC1918
