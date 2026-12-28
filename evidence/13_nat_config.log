@@ -1,0 +1,3 @@
+SNAT [10] wan 10.10.10.0/24 -> target=192.168.100.1 (Outbound NAT DMZ via WAN CARP VIP)
+SNAT [20] wan 10.10.20.0/24 -> target=192.168.100.1 (Outbound NAT LAN via WAN CARP VIP)
+SNAT [30] wan 10.10.30.0/24 -> target=192.168.100.1 (Outbound NAT WiFi via WAN CARP VIP)

@@ -1,0 +1,6 @@
+XMLRPC Sync (/api/core/hasync_status/restart_all): {"status": "triggered_async", "note": "The read operation timed out"}
+Sync Duration: 20.04s
+Master Firewall Rules: 16
+Master Source NAT Rules: 3
+Backup Aliases Count: 20
+ALIAS_SYNC_CHECK present on Backup: True

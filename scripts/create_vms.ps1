@@ -62,7 +62,7 @@ function New-LabVm {
 
 $masterRam = if ($Lite) { 1024 } else { 2048 }
 $backupRam = if ($Lite) { 1024 } else { 1536 }
-$clientRam = if ($Lite) { 128 }  else { 256 }
+$clientRam = 256
 $hostNic   = if ($Lite) { $HostOnlyAdapter } else { "" }
 
 # OPNsense HA pair: em0=net-wan, em1=net-lan-trunk (802.1Q), em2=net-sync (, em3=hostonly in Lite mode)

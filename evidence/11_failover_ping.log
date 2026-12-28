@@ -1,0 +1,72 @@
+
+ISOLINUX 6.04 6.04-pre1  Copyright (C) 1994-2015 H. Peter Anvin et al
+boot: 
+
+Welcome to Alpine Linux 3.25
+Kernel 7.3.7-1-virt on x86_64 (/dev/ttyS0)
+
+localhost login: === PRE-FAILOVER ===
+PING 192.168.100.10 (192.168.100.10): 56 data bytes
+64 bytes from 192.168.100.10: seq=0 ttl=63 time=54.361 ms
+64 bytes from 192.168.100.10: seq=1 ttl=63 time=33.461 ms
+64 bytes from 192.168.100.10: seq=2 ttl=63 time=16.368 ms
+
+--- 192.168.100.10 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 16.368/34.730/54.361 ms
+=== FAILOVER_START ===
+PING 192.168.100.10 (192.168.100.10): 56 data bytes
+64 bytes from 192.168.100.10: seq=0 ttl=63 time=18.068 ms
+64 bytes from 192.168.100.10: seq=1 ttl=63 time=26.929 ms
+64 bytes from 192.168.100.10: seq=2 ttl=63 time=18.941 ms
+64 bytes from 192.168.100.10: seq=3 ttl=63 time=30.548 ms
+64 bytes from 192.168.100.10: seq=4 ttl=63 time=24.875 ms
+64 bytes from 192.168.100.10: seq=5 ttl=63 time=55.056 ms
+64 bytes from 192.168.100.10: seq=6 ttl=63 time=102.961 ms
+64 bytes from 192.168.100.10: seq=7 ttl=63 time=134.942 ms
+64 bytes from 192.168.100.10: seq=8 ttl=63 time=339.288 ms
+64 bytes from 192.168.100.10: seq=9 ttl=63 time=140.031 ms
+64 bytes from 192.168.100.10: seq=10 ttl=63 time=50.145 ms
+64 bytes from 192.168.100.10: seq=11 ttl=63 time=60.405 ms
+64 bytes from 192.168.100.10: seq=12 ttl=63 time=34.099 ms
+64 bytes from 192.168.100.10: seq=13 ttl=63 time=31.871 ms
+64 bytes from 192.168.100.10: seq=14 ttl=63 time=71.443 ms
+64 bytes from 192.168.100.10: seq=30 ttl=63 time=31.305 ms
+64 bytes from 192.168.100.10: seq=31 ttl=63 time=19.716 ms
+64 bytes from 192.168.100.10: seq=32 ttl=63 time=15.999 ms
+64 bytes from 192.168.100.10: seq=33 ttl=63 time=23.528 ms
+64 bytes from 192.168.100.10: seq=34 ttl=63 time=16.666 ms
+64 bytes from 192.168.100.10: seq=35 ttl=63 time=19.783 ms
+64 bytes from 192.168.100.10: seq=36 ttl=63 time=15.793 ms
+64 bytes from 192.168.100.10: seq=37 ttl=63 time=19.927 ms
+64 bytes from 192.168.100.10: seq=38 ttl=63 time=33.926 ms
+64 bytes from 192.168.100.10: seq=39 ttl=63 time=21.970 ms
+64 bytes from 192.168.100.10: seq=40 ttl=63 time=6.348 ms
+64 bytes from 192.168.100.10: seq=41 ttl=63 time=16.777 ms
+64 bytes from 192.168.100.10: seq=42 ttl=63 time=25.171 ms
+64 bytes from 192.168.100.10: seq=43 ttl=63 time=19.214 ms
+64 bytes from 192.168.100.10: seq=44 ttl=63 time=15.163 ms
+64 bytes from 192.168.100.10: seq=45 ttl=63 time=15.497 ms
+64 bytes from 192.168.100.10: seq=46 ttl=63 time=7.172 ms
+64 bytes from 192.168.100.10: seq=47 ttl=63 time=17.369 ms
+64 bytes from 192.168.100.10: seq=48 ttl=63 time=17.261 ms
+64 bytes from 192.168.100.10: seq=49 ttl=63 time=38.108 ms
+64 bytes from 192.168.100.10: seq=50 ttl=63 time=11.013 ms
+64 bytes from 192.168.100.10: seq=51 ttl=63 time=19.744 ms
+64 bytes from 192.168.100.10: seq=52 ttl=63 time=30.888 ms
+64 bytes from 192.168.100.10: seq=53 ttl=63 time=9.437 ms
+64 bytes from 192.168.100.10: seq=54 ttl=63 time=18.847 ms
+64 bytes from 192.168.100.10: seq=55 ttl=63 time=12.713 ms
+64 bytes from 192.168.100.10: seq=56 ttl=63 time=15.275 ms
+64 bytes from 192.168.100.10: seq=57 ttl=63 time=9.672 ms
+64 bytes from 192.168.100.10: seq=58 ttl=63 time=29.081 ms
+64 bytes from 192.168.100.10: seq=59 ttl=63 time=8.418 ms
+
+--- 192.168.100.10 ping statistics ---
+60 packets transmitted, 45 packets received, 25% packet loss
+round-trip min/avg/max = 6.348/37.808/339.288 ms
+=== FAILOVER_END ===
+=== LAN_MATRIX_TEST ===
+[PASS] LAN -> WebGUI (8443) [expect=allow, actual=allow]
+[FAIL] LAN -> DMZ HTTP (80) [expect=allow, actual=block]
+[PASS] LAN -> WAN (192.168.100.10) [expect=allow, actual=allow]

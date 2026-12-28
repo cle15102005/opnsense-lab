@@ -1,0 +1,21 @@
+--- WAN-Attacker ---
+localhost login: === WAN_MATRIX_TEST ===
+[FAIL] WAN->VIP:80
+[FAIL] WAN -> VIP HTTP (80) [expect=allow, actual=block]
+[PASS] WAN -> WebGUI (8443) [expect=block, actual=block]
+[PASS] WAN -> SSH (22) [expect=block, actual=block]
+[PASS] WAN -> LAN (10.10.20.10) [expect=block, actual=block]
+--- DMZ-Web ---
+localhost login: === DMZ_MATRIX_TEST ===
+[PASS] DMZ -> LAN (10.10.20.10) [expect=block, actual=block]
+[PASS] DMZ -> WebGUI (8443) [expect=block, actual=block]
+[FAIL] DMZ -> WAN (192.168.100.10) [expect=allow, actual=block]
+--- WiFi-Guest ---
+--- Admin-PC ---
+localhost login: === PRE-FAILOVER ===
+=== FAILOVER_START ===
+=== FAILOVER_END ===
+=== LAN_MATRIX_TEST ===
+[PASS] LAN -> WebGUI (8443) [expect=allow, actual=allow]
+[FAIL] LAN -> DMZ HTTP (80) [expect=allow, actual=block]
+[PASS] LAN -> WAN (192.168.100.10) [expect=allow, actual=allow]

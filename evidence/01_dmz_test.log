@@ -1,0 +1,11 @@
+
+ISOLINUX 6.04 6.04-pre1  Copyright (C) 1994-2015 H. Peter Anvin et al
+boot: 
+
+Welcome to Alpine Linux 3.25
+Kernel 7.3.7-1-virt on x86_64 (/dev/ttyS0)
+
+localhost login: === DMZ_MATRIX_TEST ===
+[PASS] DMZ -> LAN (10.10.20.10) [expect=block, actual=block]
+[PASS] DMZ -> WebGUI (8443) [expect=block, actual=block]
+[FAIL] DMZ -> WAN (192.168.100.10) [expect=allow, actual=block]

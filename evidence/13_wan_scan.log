@@ -1,0 +1,13 @@
+
+ISOLINUX 6.04 6.04-pre1  Copyright (C) 1994-2015 H. Peter Anvin et al
+boot: 
+
+Welcome to Alpine Linux 3.25
+Kernel 7.3.7-1-virt on x86_64 (/dev/ttyS0)
+
+localhost login: === WAN_MATRIX_TEST ===
+[FAIL] WAN->VIP:80
+[FAIL] WAN -> VIP HTTP (80) [expect=allow, actual=block]
+[PASS] WAN -> WebGUI (8443) [expect=block, actual=block]
+[PASS] WAN -> SSH (22) [expect=block, actual=block]
+[PASS] WAN -> LAN (10.10.20.10) [expect=block, actual=block]
